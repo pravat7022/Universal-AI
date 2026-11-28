@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,22 +8,23 @@
 
 <style>
 :root{
---bg:#080d1b;--panel:#10182b;--panel2:#151f36;
---line:#26324c;--text:#eef4ff;--muted:#9baac5;
+--bg:#080d1b;--panel:#10182b;--line:#26324c;
+--text:#eef4ff;--muted:#9baac5;
 --blue:#4e8cff;--cyan:#43d6e8
 }
 *{box-sizing:border-box}
 body{
 margin:0;background:radial-gradient(circle at 70% 0,#18284b 0,transparent 36%),var(--bg);
-color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif;min-height:100vh
+color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif;
+min-height:100vh
 }
 button,input,textarea{font:inherit}
 button{cursor:pointer;color:inherit;border:0}
 .app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
 .sidebar{
 background:#0b1222;border-right:1px solid var(--line);
-padding:20px 14px;display:flex;flex-direction:column;gap:18px;
-min-height:100vh
+padding:20px 14px;display:flex;flex-direction:column;
+gap:18px;min-height:100vh
 }
 .brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:750;padding:2px 8px}
 .logo{
@@ -44,14 +46,34 @@ background:transparent;text-align:left;padding:9px 10px;
 border-radius:9px;color:#c5d2e8
 }
 .tool:hover,.tool.active{background:#192743;color:white}
-.history-list{display:grid;gap:5px;max-height:42vh;overflow-y:auto}
+.history-list{
+display:grid;gap:5px;max-height:42vh;overflow-y:auto
+}
+.history-row{
+position:relative;display:flex;align-items:center;width:100%
+}
 .history-item{
 display:flex;align-items:center;gap:6px;width:100%;
 background:transparent;text-align:left;padding:9px 10px;
-border-radius:9px;color:#c5d2e8;font-size:13px
+border-radius:9px;color:#c5d2e8;font-size:13px;min-width:0
 }
 .history-item:hover,.history-item.active{background:#192743;color:white}
-.history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.history-item span{
+overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.chat-more{
+width:38px;min-width:38px;padding:8px 0;
+background:transparent;border-radius:8px;color:#c5d2e8;
+font-size:20px
+}
+.chat-more:hover{background:#192743}
+.chat-menu{
+position:absolute;right:0;top:38px;z-index:100;
+min-width:135px;padding:6px;
+background:#17243b;border:1px solid #34415e;
+border-radius:10px;box-shadow:0 8px 25px #0008
+}
+.chat-menu button{width:100%}
 .empty-history{font-size:12px;color:#7183a3;padding:8px 10px}
 .sidebar-bottom{margin-top:auto;color:var(--muted);font-size:12px;padding:10px}
 .main{display:flex;flex-direction:column;min-width:0;min-height:100vh}
@@ -114,7 +136,7 @@ color:#061326;border-radius:11px;padding:9px 15px;font-weight:750
 .hint{text-align:center;color:#7183a3;font-size:11px;margin:9px 0 0}
 .modal{
 position:fixed;inset:0;background:#030713c9;display:none;
-place-items:center;padding:20px;z-index:5
+place-items:center;padding:20px;z-index:200
 }
 .modal.show{display:grid}
 .dialog{
@@ -136,7 +158,7 @@ border-radius:10px;padding:10px
 @media(max-width:760px){
 .app{grid-template-columns:1fr}
 .sidebar{
-display:none;position:fixed;z-index:4;top:0;bottom:0;
+display:none;position:fixed;z-index:150;top:0;bottom:0;
 left:0;width:min(290px,85vw);overflow-y:auto;
 box-shadow:10px 0 35px #0008
 }
@@ -156,7 +178,6 @@ box-shadow:10px 0 35px #0008
 
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="logo">U</div> Universal AI</div>
-
   <button class="newchat" id="newChat">＋ &nbsp; New chat</button>
 
   <div>
@@ -290,11 +311,8 @@ function getActiveChat() {
   return chats.find(chat => chat.id === activeChatId);
 }
 
-
 function closeAllChatMenus() {
-  document.querySelectorAll('.chat-menu').forEach(menu => {
-    menu.remove();
-  });
+  document.querySelectorAll('.chat-menu').forEach(menu => menu.remove());
 }
 
 function renderHistory() {
@@ -312,9 +330,7 @@ function renderHistory() {
     .sort((a, b) => b.updatedAt - a.updatedAt)
     .forEach(chat => {
       const item = document.createElement('div');
-      item.style.position = 'relative';
-      item.style.display = 'flex';
-      item.style.alignItems = 'center';
+      item.className = 'history-row';
 
       const button = document.createElement('button');
       button.className = 'history-item' +
@@ -328,48 +344,56 @@ function renderHistory() {
 
       const more = document.createElement('button');
       more.textContent = '⋮';
-      more.className = 'history-item';
-      more.style.width = '38px';
-      more.style.flex = 'none';
+      more.className = 'chat-more';
+      more.setAttribute('aria-label', 'Chat options');
 
       more.onclick = (event) => {
+        event.preventDefault();
         event.stopPropagation();
+
+        const existingMenu = item.querySelector('.chat-menu');
         closeAllChatMenus();
+
+        if (existingMenu) return;
 
         const menu = document.createElement('div');
         menu.className = 'chat-menu';
-        menu.style.cssText =
-          'position:absolute;right:0;top:38px;background:#17243b;border:1px solid #34415e;border-radius:10px;padding:6px;z-index:20;min-width:130px;';
 
         const rename = document.createElement('button');
         rename.textContent = 'Rename';
         rename.className = 'tool';
-        rename.style.width = '100%';
-        rename.onclick = () => {
+
+        rename.onclick = (e) => {
+          e.stopPropagation();
           const title = prompt('Enter new chat name:', chat.title);
+
           if (title && title.trim()) {
             chat.title = title.trim();
             saveChats();
-            renderHistory();
           }
-          closeAllChatMenus();
+
+          renderHistory();
         };
 
         const remove = document.createElement('button');
         remove.textContent = 'Delete';
         remove.className = 'tool';
-        remove.style.width = '100%';
-        remove.onclick = () => {
+
+        remove.onclick = (e) => {
+          e.stopPropagation();
+
           if (confirm('Delete this conversation?')) {
             chats = chats.filter(c => c.id !== chat.id);
+
             if (activeChatId === chat.id) {
               activeChatId = null;
               renderMessages();
             }
+
             saveChats();
-            renderHistory();
           }
-          closeAllChatMenus();
+
+          renderHistory();
         };
 
         menu.append(rename, remove);
@@ -388,7 +412,6 @@ function openChat(id) {
   renderHistory();
   sidebar.classList.remove('mobile-open');
 }
-  
 
 function renderMessages() {
   messages.innerHTML = '';
@@ -438,12 +461,9 @@ async function send(text) {
   text = (text || promptBox.value).trim();
   if (!text) return;
 
-  if (!getActiveChat()) {
-    createChat();
-  }
+  if (!getActiveChat()) createChat();
 
   const chatId = activeChatId;
-
   addMessage(text, 'user');
   promptBox.value = '';
 
@@ -494,19 +514,24 @@ async function send(text) {
     sendButton.textContent = 'Send ↑';
     renderHistory();
 
-    if (activeChatId === chatId) {
-      renderMessages();
-    }
+    if (activeChatId === chatId) renderMessages();
   }
 }
+
+/* Close chat menu when clicking outside it */
 document.addEventListener('click', function(event) {
   if (
     !event.target.closest('.chat-menu') &&
-    !event.target.closest('.history-list')
+    !event.target.closest('.chat-more')
   ) {
     closeAllChatMenus();
   }
 });
+
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') closeAllChatMenus();
+});
+
 document.getElementById('send').onclick = () => send();
 
 promptBox.addEventListener('keydown', event => {
@@ -528,16 +553,16 @@ document.getElementById('mobileHistory').onclick = () => {
   sidebar.classList.toggle('mobile-open');
 };
 
-document.querySelectorAll('.tool').forEach(button => {
+document.querySelectorAll('#tools .tool').forEach(button => {
   button.onclick = () => {
-    document.querySelectorAll('.tool').forEach(item =>
+    document.querySelectorAll('#tools .tool').forEach(item =>
       item.classList.remove('active')
     );
     button.classList.add('active');
     document.querySelector('.top-title').textContent =
       button.textContent.trim();
   };
-});
+};
 
 const modal = document.getElementById('authModal');
 let mode = 'signup';
@@ -570,5 +595,4 @@ document.getElementById('authForm').onsubmit = event => {
 loadChats();
 </script>
 </body>
-  </html>
-  
+</html>
