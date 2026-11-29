@@ -559,11 +559,10 @@ document.querySelectorAll('#tools .tool').forEach(button => {
       item.classList.remove('active')
     );
     button.classList.add('active');
-    document.querySelector('.top-title').textContent =
-      button.textContent.trim();
-  };
+document.querySelector('.top-title').textContent =
+  button.textContent.trim();
 };
-
+});
 const modal = document.getElementById('authModal');
 let mode = 'signup';
 
