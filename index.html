@@ -523,7 +523,16 @@ async function send(text) {
     if (activeChatId === chatId) renderMessages();
   }
 }
-
+/* Close sidebar when clicking outside it */
+document.addEventListener('click', function(event) {
+  if (
+    sidebar.classList.contains('mobile-open') &&
+    !event.target.closest('#sidebar') &&
+    !event.target.closest('#mobileHistory')
+  ) {
+    sidebar.classList.remove('mobile-open');
+  }
+});
 /* Close chat menu when clicking outside it */
 document.addEventListener('click', function(event) {
   if (
