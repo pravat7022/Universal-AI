@@ -234,7 +234,33 @@ box-shadow:10px 0 35px #0008
     </div>
 
     <div class="messages" id="messages"></div>
+<div id="imageCreator" style="display:none;padding:20px;background:#111b30;border:1px solid #34415e;border-radius:16px;margin-bottom:20px">
 
+  <h2>✦ AI Photo Creator</h2>
+  <p style="color:#9baac5">Create amazing images with AI.</p>
+
+  <textarea id="imagePrompt"
+    placeholder="Describe the image you want to create..."
+    style="width:100%;min-height:100px;padding:12px;border-radius:10px;background:#080d1b;color:white;border:1px solid #34415e">
+  </textarea>
+
+  <br><br>
+
+  <select id="imageMode"
+    style="padding:12px;background:#080d1b;color:white;border-radius:10px;border:1px solid #34415e">
+    <option value="free">Free Generation</option>
+    <option value="premium">Premium Quality</option>
+  </select>
+
+  <br><br>
+
+  <button class="primary" id="generateImage">
+    ✦ Generate Image
+  </button>
+
+  <div id="generatedImage" style="margin-top:20px"></div>
+
+</div>
     <div class="composer-wrap">
       <div class="composer">
         <textarea id="prompt" rows="1" placeholder="Message Universal AI..."></textarea>
@@ -589,6 +615,25 @@ document.querySelectorAll('#tools .tool').forEach(button => {
 document.querySelector('.top-title').textContent =
   button.textContent.trim();
 };
+});
+  const imageCreator = document.getElementById('imageCreator');
+
+document.querySelectorAll('#tools .tool').forEach(button => {
+  if (button.textContent.includes('Image creator')) {
+    button.onclick = () => {
+      document.querySelectorAll('#tools .tool').forEach(item =>
+        item.classList.remove('active')
+      );
+
+      button.classList.add('active');
+      document.querySelector('.top-title').textContent = '✦ AI Photo Creator';
+
+      welcome.style.display = 'none';
+      messages.style.display = 'none';
+      imageCreator.style.display = 'block';
+      sidebar.classList.remove('mobile-open');
+    };
+  }
 });
 const modal = document.getElementById('authModal');
 let mode = 'signup';
