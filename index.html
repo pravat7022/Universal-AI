@@ -267,7 +267,19 @@ const promptBox = document.getElementById('prompt');
 const welcome = document.getElementById('welcome');
 const historyList = document.getElementById('historyList');
 const sidebar = document.getElementById('sidebar');
+let touchStartX = 0;
 
+sidebar.addEventListener('touchstart', function(event) {
+  touchStartX = event.changedTouches[0].screenX;
+}, {passive: true});
+
+sidebar.addEventListener('touchend', function(event) {
+  const touchEndX = event.changedTouches[0].screenX;
+
+  if (touchStartX - touchEndX > 60) {
+    sidebar.classList.remove('mobile-open');
+  }
+}, {passive: true});
 const STORAGE_KEY = 'universalAI_chatHistory_v1';
 
 let chats = [];
