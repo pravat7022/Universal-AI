@@ -83,11 +83,23 @@ Follow the user's requested output format.
             )
         )
 
-        reply = response.text
+        
+reply = response.text
 
-        if not reply or not reply.strip():
-            raise ValueError("Gemini returned an empty response.")
+finish_reason = None
 
+if response.candidates:
+    finish_reason = response.candidates[0].finish_reason
+
+if finish_reason and "MAX_TOKENS" in str(finish_reason).upper():
+    raise HTTPException(
+        status_code=502,
+        detail="AI output reached its token limit. Try a smaller game or generate it in parts."
+    )
+
+if not reply or not reply.strip():
+    raise ValueError("Gemini returned an empty response.")
+    
         return {
             "reply": reply,
             "model": model_name
