@@ -4,13 +4,14 @@ import logging
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from google import genai
+from google.genai import types
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Universal AI API")
+app = FastAPI(title="AOS Studio AI Game Backend")
 
 app.add_middleware(
     CORSMiddleware,
@@ -20,48 +21,86 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 class ChatRequest(BaseModel):
-    message: str
+    message: str = Field(min_length=1, max_length=100000)
+
 
 @app.get("/")
 def home():
-    return {"status": "Universal AI backend is running"}
+    return {
+        "status": "AOS Studio AI backend is running",
+        "service": "Game Generation API"
+    }
+
 
 @app.post("/chat")
 def chat(request: ChatRequest):
+
     api_key = os.getenv("GEMINI_API_KEY")
 
     if not api_key:
         raise HTTPException(
             status_code=500,
-            detail="GEMINI_API_KEY is not configured"
+            detail="GEMINI_API_KEY is not configured."
         )
 
     if not request.message.strip():
         raise HTTPException(
             status_code=400,
-            detail="Message cannot be empty"
+            detail="Message cannot be empty."
         )
+
+    model_name = os.getenv(
+        "GEMINI_MODEL",
+        "gemini-3.8-flash"
+    )
 
     try:
         client = genai.Client(api_key=api_key)
 
         response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=request.message
+            model=model_name,
+            contents=request.message,
+            config=types.GenerateContentConfig(
+                system_instruction="""
+You are the AI Game Developer for AOS Studio.
+
+Create complete, functional game code according
+to the user's instructions.
+
+Preserve existing game features when modifying code.
+For 3D games, use Three.js.
+For 2D games, use suitable HTML Canvas technology.
+Make controls responsive for mobile and desktop.
+Do not invent unavailable external assets.
+Handle missing assets safely.
+Return complete HTML when requested.
+Follow the user's requested output format.
+""",
+                temperature=0.4,
+                max_output_tokens=8192
+            )
         )
 
         reply = response.text
 
-        if not reply:
-            raise ValueError("Gemini returned an empty response")
+        if not reply or not reply.strip():
+            raise ValueError("Gemini returned an empty response.")
 
-        return {"reply": reply}
+        return {
+            "reply": reply,
+            "model": model_name
+        }
 
-    except Exception as error:
-        logger.exception("Gemini API request failed")
+    except HTTPException:
+        raise
+
+    except Exception:
+        logger.exception("AOS Gemini generation failed")
+
         raise HTTPException(
             status_code=502,
-            detail="Gemini request failed. Check server logs."
+            detail="AI generation failed. Check Render server logs."
         )
         
