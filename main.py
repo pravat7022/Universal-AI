@@ -79,7 +79,7 @@ Return complete HTML when requested.
 Follow the user's requested output format.
 """,
                 temperature=0.4,
-                max_output_tokens=8192
+                max_output_tokens=32768
             )
         )
 
