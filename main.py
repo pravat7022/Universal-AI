@@ -85,7 +85,16 @@ Follow the user's requested output format.
 
         
 reply = response.text
+finish_reason = None
 
+if response.candidates:
+    finish_reason = response.candidates[0].finish_reason
+
+if finish_reason and "MAX_TOKENS" in str(finish_reason).upper():
+    raise HTTPException(
+        status_code=502,
+        detail="AI output reached its token limit. Try generating in smaller parts."
+    )
 finish_reason = None
 
 if response.candidates:
