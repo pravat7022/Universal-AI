@@ -115,3 +115,21 @@ Follow the user's requested output format.
             detail="AI generation failed. Check Render server logs."
         )
         
+@app.post("/generate-3d")
+def generate_3d(request: Generate3DRequest):
+
+    prompt = request.prompt.strip()
+
+    if not prompt:
+        raise HTTPException(
+            status_code=400,
+            detail="3D model description cannot be empty."
+        )
+
+    return {
+        "status": "ready",
+        "message": "3D generation request received.",
+        "prompt": prompt,
+        "format": "glb",
+        "generator": "AOS Studio"
+    }
