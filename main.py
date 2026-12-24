@@ -24,7 +24,8 @@ app.add_middleware(
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=100000)
-
+class Generate3DRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=5000)
 
 @app.get("/")
 def home():
