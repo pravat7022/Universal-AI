@@ -43,6 +43,28 @@ def get_tripo_headers():
         "Authorization": f"Bearer {TRIPO_API_KEY}",
         "Content-Type": "application/json"
     }
+    def build_tripo_payload(prompt: str):
+    prompt = prompt.strip()
+
+    if not prompt:
+        raise HTTPException(
+            status_code=400,
+            detail="3D model prompt cannot be empty."
+        )
+
+    if len(prompt) > 1024:
+        raise HTTPException(
+            status_code=400,
+            detail="3D model prompt must be 1024 characters or less."
+        )
+
+    return {
+        "prompt": prompt,
+        "model": TRIPO_MODEL,
+        "face_limit": TRIPO_FACE_LIMIT,
+        "texture": True,
+        "pbr": True
+    }
 @app.get("/")
 def home():
     return {
