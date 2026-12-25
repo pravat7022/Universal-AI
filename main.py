@@ -119,8 +119,13 @@ Follow the user's requested output format.
 @app.post("/generate-3d")
 def generate_3d(request: Generate3DRequest):
 
-    prompt = request.prompt.strip()
+    if not TRIPO_ENABLED:
+        raise HTTPException(
+            status_code=503,
+            detail="3D generation is temporarily disabled."
+        )
 
+    prompt = request.prompt.strip()
     if not prompt:
         raise HTTPException(
             status_code=400,
