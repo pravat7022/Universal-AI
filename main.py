@@ -65,6 +65,19 @@ def get_tripo_headers():
         "texture": True,
         "pbr": True
     }
+    def create_tripo_task(prompt: str):
+    if not TRIPO_ENABLED:
+        raise HTTPException(
+            status_code=503,
+            detail="Tripo generation is disabled."
+        )
+
+    payload = build_tripo_payload(prompt)
+
+    return {
+        "status": "prepared",
+        "message": "Generation is disabled until approved."
+    }
 @app.get("/")
 def home():
     return {
