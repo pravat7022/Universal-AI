@@ -195,10 +195,4 @@ def generate_3d(request: Generate3DRequest):
             detail="3D model description cannot be empty."
         )
 
-    return {
-        "status": "ready",
-        "message": "3D generation request received.",
-        "prompt": prompt,
-        "format": "glb",
-        "generator": "AOS Studio"
-    }
+        return create_tripo_task(prompt)
