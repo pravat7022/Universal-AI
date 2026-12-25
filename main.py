@@ -78,6 +78,13 @@ def get_tripo_headers():
         "status": "prepared",
         "message": "Generation is disabled until approved."
     }
+    def build_tripo_status(task_id: str, status: str):
+    return {
+        "task_id": task_id,
+        "status": status,
+        "model_url": None,
+        "message": "Task status structure prepared."
+    }
 @app.get("/")
 def home():
     return {
