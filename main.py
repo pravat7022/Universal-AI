@@ -15,6 +15,8 @@ app = FastAPI(title="AOS Studio AI Game Backend")
 TRIPO_API_URL = "https://openapi.tripo3d.ai/v3"
 TRIPO_ENABLED = False
 TRIPO_API_KEY = os.getenv("TRIPO_API_KEY")
+TRIPO_MODEL = "P1-20260311"
+TRIPO_FACE_LIMIT = 3000
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
