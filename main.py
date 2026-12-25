@@ -32,7 +32,17 @@ class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=100000)
 class Generate3DRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=5000)
+def get_tripo_headers():
+    if not TRIPO_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="Tripo API key is not configured."
+        )
 
+    return {
+        "Authorization": f"Bearer {TRIPO_API_KEY}",
+        "Content-Type": "application/json"
+    }
 @app.get("/")
 def home():
     return {
