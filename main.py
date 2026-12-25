@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 
 app = FastAPI(title="AOS Studio AI Game Backend")
 TRIPO_API_URL = "https://openapi.tripo3d.ai/v3"
+TRIPO_ENABLED = False
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
