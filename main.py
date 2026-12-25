@@ -85,6 +85,12 @@ def get_tripo_headers():
         "model_url": None,
         "message": "Task status structure prepared."
     }
+    def build_tripo_model_response(model_url: str = None):
+    return {
+        "status": "success" if model_url else "pending",
+        "format": "glb",
+        "model_url": model_url
+    }
 @app.get("/")
 def home():
     return {
