@@ -232,5 +232,4 @@ def generate_3d(request: Generate3DRequest):
             status_code=400,
             detail="3D model description cannot be empty."
         )
-
-        return create_tripo_task(prompt)
+    return create_tripo_task(prompt)
