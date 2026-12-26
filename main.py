@@ -27,11 +27,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=100000)
+
+
 class Generate3DRequest(BaseModel):
     prompt: str = Field(min_length=1, max_length=5000)
+
+
 def get_tripo_headers():
     if not TRIPO_API_KEY:
         raise HTTPException(
@@ -43,7 +46,9 @@ def get_tripo_headers():
         "Authorization": f"Bearer {TRIPO_API_KEY}",
         "Content-Type": "application/json"
     }
-    def build_tripo_payload(prompt: str):
+
+
+def build_tripo_payload(prompt: str):
     prompt = prompt.strip()
 
     if not prompt:
@@ -65,32 +70,37 @@ def get_tripo_headers():
         "texture": True,
         "pbr": True
     }
-    def create_tripo_task(prompt: str):
+
+
+def create_tripo_task(prompt: str):
     if not TRIPO_ENABLED:
         raise HTTPException(
             status_code=503,
             detail="Tripo generation is disabled."
         )
 
-    payload = build_tripo_payload(prompt)
-
     return {
         "status": "prepared",
         "message": "Generation is disabled until approved."
     }
-    def build_tripo_status(task_id: str, status: str):
+
+
+def build_tripo_status(task_id: str, status: str):
     return {
         "task_id": task_id,
         "status": status,
         "model_url": None,
         "message": "Task status structure prepared."
     }
-    def build_tripo_model_response(model_url: str = None):
+
+
+def build_tripo_model_response(model_url: str | None = None):
     return {
         "status": "success" if model_url else "pending",
         "format": "glb",
         "model_url": model_url
     }
+
 @app.get("/")
 def home():
     return {
