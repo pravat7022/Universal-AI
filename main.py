@@ -92,13 +92,20 @@ def build_tripo_status(task_id: str, status: str):
         "model_url": None,
         "message": "Task status structure prepared."
     }
-
-
-def build_tripo_model_response(model_url: str | None = None):
+def build_tripo_model_response(
+    model_url: str | None = None,
+    task_id: str | None = None
+):
     return {
         "status": "success" if model_url else "pending",
+        "task_id": task_id,
         "format": "glb",
-        "model_url": model_url
+        "model_url": model_url,
+        "message": (
+            "3D model is ready."
+            if model_url
+            else "3D model generation is pending."
+        )
     }
 
 @app.get("/")
