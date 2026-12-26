@@ -71,7 +71,6 @@ def build_tripo_payload(prompt: str):
         "pbr": True
     }
 
-
 def create_tripo_task(prompt: str):
     if not TRIPO_ENABLED:
         raise HTTPException(
@@ -79,10 +78,20 @@ def create_tripo_task(prompt: str):
             detail="Tripo generation is disabled."
         )
 
+    clean_prompt = prompt.strip()
+
+    if not clean_prompt:
+        raise HTTPException(
+            status_code=400,
+            detail="3D model prompt cannot be empty."
+        )
+
     return {
-        "status": "prepared",
-        "message": "Generation is disabled until approved."
+        "status": "disabled",
+        "task_id": None,
+        "message": "External 3D generation requires approval."
     }
+
 def build_tripo_status(
     task_id: str,
     status: str,
