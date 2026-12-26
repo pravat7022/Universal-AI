@@ -83,15 +83,27 @@ def create_tripo_task(prompt: str):
         "status": "prepared",
         "message": "Generation is disabled until approved."
     }
+def build_tripo_status(
+    task_id: str,
+    status: str,
+    model_url: str | None = None
+):
+    normalized_status = status.lower()
 
-
-def build_tripo_status(task_id: str, status: str):
     return {
         "task_id": task_id,
-        "status": status,
-        "model_url": None,
-        "message": "Task status structure prepared."
+        "status": normalized_status,
+        "format": "glb",
+        "model_url": model_url,
+        "message": (
+            "3D model is ready."
+            if model_url
+            else "3D model generation is in progress."
+            if normalized_status in ["queued", "running", "processing"]
+            else "3D model task status received."
+        )
     }
+
 def build_tripo_model_response(
     model_url: str | None = None,
     task_id: str | None = None
